@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>記一筆</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="記一筆">
+<meta name="theme-color" content="#f4f6fb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --card2:#eef1f7; --line:#e2e6ef; --txt:#1f2433; --mut:#7a8199;
+  --green:#14a05a; --red:#e5484d; --blue:#4f6bed; --purple:#7c5cff; --gold:#e0a400;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,a,input,select{touch-action:manipulation}
+.pad button{-webkit-user-select:none;user-select:none}
+.pad button.down{background:var(--card2);transform:scale(.96)}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px}
+body{padding-bottom:76px;min-height:100vh;background:var(--bg)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;background:var(--bg)}
+header h1{font-size:19px;margin:0;font-weight:700}
+.ghost{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:5px 12px;font-size:13px}
+.wrap{padding:0 14px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);padding:9px 0;border-radius:10px;font-size:15px;font-weight:600}
+.seg button.on{background:#eef1fb;color:var(--txt);box-shadow:inset 0 0 0 1px #d3d9ea}
+.seg.kind button.on.exp{background:linear-gradient(135deg,#2bd58f,#18b57a);color:#fff}
+.seg.kind button.on.inc{background:linear-gradient(135deg,#ff8aa0,#ff5e7e);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(30,40,80,.04)}
+.amtbox{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#e6f8ef,#eef2ff);border:1px solid #cdeedc;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.amtbox.inc{background:linear-gradient(135deg,#ffecef,#f3f0ff);border-color:#f6cfd6}
+.amtbox input[type=date]{background:#fff;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;color-scheme:light}
+.amt{font-size:34px;font-weight:800;text-align:right;letter-spacing:.5px;word-break:break-all}
+.amt small{font-size:13px;color:var(--mut);font-weight:600;margin-right:4px}
+.amt .expr{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:14px;white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,#8b7bff,#6a5cff);border-color:transparent;color:#fff}
+.chip.sm{padding:5px 10px;font-size:12.5px;color:var(--mut)}
+.chip.sm.on{color:#fff}
+.chip.combo{border-radius:12px;text-align:left;line-height:1.25}
+.chip.combo b{display:block;font-size:13.5px;color:var(--txt)}
+.chip.combo span{font-size:11.5px;color:var(--mut)}
+.row{display:flex;gap:10px;margin-bottom:10px}
+.row>*{flex:1;min-width:0}
+select,input.txt{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font-size:15px;outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--blue) 50%),linear-gradient(135deg,var(--blue) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+input.txt:focus,select:focus{border-color:var(--blue)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
+.pad button{background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:22px;padding:13px 0;border-radius:14px}
+.pad button{transition:transform .05s}
+.pad .op{color:var(--blue)}
+.pad .eq{grid-row:span 2}
+.pad .clr{font-size:17px}
+.go{width:100%;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(20,160,90,.25);background:linear-gradient(135deg,#46e6a0,#1fbf7d)}
+.go.inc{background:linear-gradient(135deg,#ff93a8,#ff5e7e);color:#fff;box-shadow:0 4px 12px rgba(229,72,77,.25)}
+.go:disabled{opacity:.6}
+.editbar{display:flex;align-items:center;justify-content:space-between;background:#f1eeff;border:1px solid #d9d1ff;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.editbar a{color:var(--red);margin-left:14px;text-decoration:none}
+.editbar a.c{color:var(--mut)}
+.last{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13.5px;color:var(--mut)}
+.last a{color:var(--blue);margin-left:12px;text-decoration:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#ffffff;box-shadow:0 -2px 10px rgba(30,40,80,.06);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11.5px;padding:6px 0;border-radius:14px}
+nav button i{display:block;font-style:normal;font-size:21px;margin-bottom:2px}
+nav button.on{color:#5b4bdb;background:#eeebff;font-weight:700}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input[type=month]{width:140px;flex:none;color-scheme:light}
+.day{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;margin:14px 4px 6px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.item .ic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.item .mid{flex:1;min-width:0}
+.item .mid b{display:block;font-size:15px}
+.item .mid span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .v{font-weight:700;font-size:16px}
+.neg{color:var(--green)} .pos{color:var(--red)} .inv{color:var(--purple)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat .card{margin:0}
+.stat .k{font-size:12.5px;color:var(--mut)}
+.stat .n{font-size:22px;font-weight:800;margin-top:4px}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;display:flex;margin:10px 0 8px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.brow{margin:12px 0}
+.brow .t{display:flex;justify-content:space-between;font-size:14px}
+.brow .t span{color:var(--mut);font-size:12.5px}
+.prog{height:7px;background:var(--card2);border-radius:99px;margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#46e6a0,#7c9cff)}
+.prog i.over{background:linear-gradient(90deg,#ffb36b,#ff5e7e)}
+.h2{font-size:14px;color:var(--mut);margin:16px 4px 8px;font-weight:600}
+.hold{display:flex;justify-content:space-between;align-items:center}
+.hold .r{text-align:right}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1f2433;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+.toast.show{opacity:1}
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:30;color:var(--mut);flex-direction:column;gap:12px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.more{display:block;width:100%;margin:6px 0 4px;background:var(--card);border:1px dashed var(--line);color:var(--mut);border-radius:12px;padding:10px}
+label.l{display:block;font-size:12.5px;color:var(--mut);margin:0 4px 5px}
+.badge{margin-left:auto;margin-right:8px;font-size:12px;color:#8a5a00;background:#fff4d6;border:1px solid #f3dc9a;border-radius:999px;padding:3px 9px}
+.badge.ok{color:var(--mut);background:var(--card2);border-color:var(--line)}
+/* ===== 一頁式版面：記一筆塞滿螢幕不用滑 ===== */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-bottom:0}
+header{position:static;flex:none;padding:10px 16px 6px}
+.wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+nav{position:static;flex:none}
+#p-add:not(.hide){display:flex;flex-direction:column;height:100%}
+#addDaily:not(.hide){display:flex;flex-direction:column;flex:1;min-height:0}
+#addSeg{margin:2px 0 8px}#addSeg button{padding:7px 0}
+.seg.kind button.on.stk{background:linear-gradient(135deg,#8b7bff,#6a5cff);color:#fff}
+#kindSeg{display:none!important}
+#addDaily>*{flex-shrink:0}
+#addDaily .amtbox{padding:8px 12px;margin-bottom:8px}
+#addDaily .amt{font-size:30px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.chips.scroll2{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none;gap:6px;margin-bottom:8px}
+.chips.scroll::-webkit-scrollbar,.chips.scroll2::-webkit-scrollbar{display:none}
+.chips.scroll .chip{flex:none}
+#catChips .chip{padding:6px 11px}
+#combos .chip.combo{padding:5px 10px}
+#combos:empty,#noteChips:empty{display:none}
+#addDaily .row{margin-bottom:8px}
+#addDaily select,#addDaily input.txt{padding:9px 11px}
+#pad{flex:1 1 0;min-height:160px;grid-template-rows:repeat(4,1fr);margin:0 0 8px;gap:7px}
+#pad button{padding:0;font-size:22px}
+#pad .eq{grid-row:auto}
+#addDaily .go{padding:12px;flex:none}
+#addDaily .last{margin-top:6px;padding:7px 12px;flex:none}
+@media (max-height:720px){#catChips{grid-template-rows:auto}#noteChips{display:none}}
+@media (max-height:560px){#combos{display:none}#addDaily .amt{font-size:26px}}
+.tok{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:32px}
+.tok h2{margin:0 0 6px;font-size:22px}.tok p{color:var(--mut);margin:0 0 18px;font-size:14px;line-height:1.5}
+.tok input{width:100%;font-size:18px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:#fff}
+nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div class="tok hide" id="tokBox"><h2>🔐 第一次使用</h2><p>請輸入記帳 App 的密碼（Claude 給你的那組），之後這支手機就會記住，不用再輸入。</p><input id="tokIn" autocomplete="off" autocapitalize="none" placeholder="例如 abcd-efgh-ijkm"><button class="go" onclick="saveTok()">開始使用</button></div>
+<div class="loading" id="loading"><div class="spin"></div><div>讀取試算表中…</div></div>
+
+<header><h1 id="title">記一筆</h1><span id="syncBadge" class="badge hide"></span><button class="ghost" id="hdrBtn" onclick="hdrAction()">清除</button></header>
+
+<div class="wrap">
+  <!-- ========== 總覽 ========== -->
+  <section id="p-home" class="hide">
+    <div class="search"><input class="txt" type="month" id="homeMonth" onchange="renderHome()"><div style="flex:1"></div></div>
+    <div class="stat">
+      <div class="card"><div class="k">本月收入</div><div class="n pos" id="hInc">0</div></div>
+      <div class="card"><div class="k">本月支出</div><div class="n neg" id="hExp">0</div></div>
+      <div class="card"><div class="k">本月結餘</div><div class="n" id="hBal">0</div></div>
+      <div class="card"><div class="k">儲蓄率</div><div class="n" id="hRate">–</div></div>
+    </div>
+    <div class="card">
+      <div class="k" style="color:var(--mut);font-size:13px">支出分布</div>
+      <div class="bar" id="hBar"></div>
+      <div class="legend" id="hLegend"></div>
+    </div>
+    <div class="card" id="hBudget"></div>
+  </section>
+
+  <!-- ========== 投資 ========== -->
+  <section id="p-invest" class="hide">
+    <div class="stat" id="iStat"></div>
+    <div class="h2">持股</div>
+    <div id="iList"></div>
+  </section>
+
+  <!-- ========== 記一筆 ========== -->
+  <section id="p-add">
+    <div class="seg kind" id="addSeg"><button data-a="exp" class="on exp">支出</button><button data-a="inc" class="inc">收入</button><button data-a="stock" class="stk">💹 股票</button></div>
+
+    <div id="addDaily">
+      <div class="editbar hide" id="editBar"><span>✏️ 修改中</span><span><a onclick="delCurrent()">刪除</a><a class="c" onclick="resetForm()">取消</a></span></div>
+      <div class="chips scroll" id="combos"></div>
+      <div class="seg kind" id="kindSeg"><button data-k="exp" class="on exp">支出</button><button data-k="inc" class="inc">收入</button></div>
+      <div class="amtbox" id="amtBox">
+        <input type="date" id="fDate">
+        <div class="amt"><span class="expr" id="exprTxt"></span><small>NT$</small><span id="amtTxt">0</span></div>
+      </div>
+      <div class="chips scroll2" id="catChips"></div>
+      <div class="row">
+        <select id="fPay"></select>
+        <input class="txt" id="fNote" placeholder="備註（選填）" autocomplete="off">
+      </div>
+      <div class="chips scroll" id="noteChips"></div>
+      <div class="pad" id="pad">
+        <button>1</button><button>2</button><button>3</button><button class="op">+</button>
+        <button>4</button><button>5</button><button>6</button><button class="op">−</button>
+        <button>7</button><button>8</button><button>9</button><button class="op">÷</button>
+        <button class="clr">清除</button><button>0</button><button>⌫</button><button class="op eq">=</button>
+      </div>
+      <button class="go" id="goBtn" onclick="submitDaily()">✓ 記好了</button>
+      <div class="last hide" id="lastBar"><span id="lastTxt"></span><span><a onclick="resetForm()">↻ 再記一筆</a><a onclick="go('list')">看明細</a></span></div>
+    </div>
+
+    <div id="addStock" class="hide">
+      <div class="editbar hide" id="sEditBar"><span>✏️ 修改中</span><span><a onclick="delTradeCurrent()">刪除</a><a class="c" onclick="resetStock()">取消</a></span></div>
+      <div class="seg" id="tTypeSeg"><button data-t="現股買" class="on">現股買</button><button data-t="現股賣">現股賣</button><button data-t="定期定額">定期定額</button></div>
+      <div class="card">
+        <label class="l">日期</label>
+        <input class="txt" type="date" id="sDate" style="color-scheme:light;margin-bottom:10px">
+        <div class="row">
+          <div><label class="l">代號</label><input class="txt" id="sCode" list="codeList" placeholder="0050" autocomplete="off" oninput="codeChanged()"></div>
+          <div><label class="l">名稱</label><input class="txt" id="sName" placeholder="自動帶入"></div>
+        </div>
+        <datalist id="codeList"></datalist>
+        <div class="row" style="margin:0">
+          <div><label class="l">股數</label><input class="txt" id="sQty" inputmode="numeric" placeholder="例：1000" oninput="calcStock()"></div>
+          <div><label class="l">成交價</label><input class="txt" id="sPrice" inputmode="decimal" placeholder="每股價格" oninput="calcStock()"></div>
+        </div>
+      </div>
+      <div class="chips" id="codeChips"></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--mut)">成交金額（未含手續費）</span><b id="sTotal" style="font-size:20px">0</b>
+      </div>
+      <div style="color:var(--mut);font-size:12.5px;margin:-4px 4px 12px" id="sHint"></div>
+      <button class="go" id="sGoBtn" onclick="submitStock()">✓ 記好了</button>
+    </div>
+  </section>
+
+  <!-- ========== 明細 ========== -->
+  <section id="p-list" class="hide">
+    <div class="seg" id="modeSegL"><button data-m="daily" class="on">🟨 日常</button><button data-m="stock">💹 股票</button></div>
+    <div id="listDaily">
+      <div class="card" style="padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>這個月支出</span><b id="lMonthExp" style="color:var(--txt);font-size:15px"></b></div>
+        <div class="bar" id="lBar"></div><div class="legend" id="lLegend"></div>
+      </div>
+      <div class="search">
+        <input class="txt" id="q" placeholder="🔍 搜尋類別、備註、金額…" oninput="renderList()">
+        <input class="txt" type="month" id="lMonth" onchange="renderList()">
+      </div>
+      <div class="chips" id="lFilter"></div>
+      <div id="lItems"></div>
+    </div>
+    <div id="listStock" class="hide"><div id="sItems"></div></div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button data-p="home"><i>🏠</i>總覽</button>
+  <button data-p="invest"><i>📈</i>投資</button>
+  <button data-p="add" class="on"><i>✏️</i>記一筆</button>
+  <button data-p="list"><i>🧾</i>明細</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 連到 Google 試算表的 API（取代 google.script.run）=====
+const API_URL='https://script.google.com/macros/s/AKfycbxXs8shgkFWbg3CnqUheJ9PXxD-9NLD8JE56WwwhCsUc1B7d27o2XxCk7GZ3Z0OnkG1ow/exec';
+const getTok=()=>{try{return localStorage.getItem('jz_token')||'';}catch(e){return '';}};
+function mkRun(){let ok=()=>{},ko=()=>{};const p=new Proxy({},{get(_,k){
+  if(k==='withSuccessHandler')return f=>{ok=f;return p;};
+  if(k==='withFailureHandler')return f=>{ko=f;return p;};
+  return arg=>{fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:getTok(),fn:k,arg:arg===undefined?null:arg})})
+    .then(r=>r.json()).then(j=>{if(j.ok)ok(j.data);else{if(j.error==='密碼錯誤'){try{localStorage.removeItem('jz_token');}catch(e){}askToken();}ko(new Error(j.error));}})
+    .catch(e=>ko(new Error('連不上網路，資料會先存在手機')));};
+}});return p;}
+window.google={script:{run:new Proxy({},{get(_,k){return mkRun()[k];}})}};
+function askToken(){document.getElementById('tokBox').classList.remove('hide');document.getElementById('loading').classList.add('hide');}
+function saveTok(){const v=document.getElementById('tokIn').value.trim();if(!v)return;try{localStorage.setItem('jz_token',v);}catch(e){}document.getElementById('tokBox').classList.add('hide');start();}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script>
+const ICON={飲食:'🍱',聚餐:'🍻',房租:'🏠',買菜:'🥬',好市多:'🛒',貓咪:'🐱',健身房:'🏋️',交通:'🚌',車花費:'🛵',看醫生:'🏥',水電:'💡',禮物:'🎁',水果:'🍎',網購:'📦',出國:'✈️',娛樂:'🎮',保險:'🛡️',進修:'📚',日常用品:'🧴',
+  薪水:'💼',兼職:'☕',獎金:'🎉',股利:'📈',利息:'🏦',其他:'💰'};
+const COLORS=['#7c9cff','#3ddc97','#ffd166','#ff6b81','#a78bfa','#4cc9f0','#f78c6b','#9ef01a','#f15bb5','#00bbf9','#c77dff','#ffb703'];
+const $=id=>document.getElementById(id);
+const ic=c=>ICON[c]||'📌';
+const money=n=>Math.round(n).toLocaleString('en-US');
+let D=null, page='add', mode='daily', kind='exp', cat='', expr='', editId='', showAllCats=false, lFilter='all';
+let sType='現股買', sEditId='', lastSaved=null;
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+const toIso=s=>s?s.replace(/\//g,'-'):today();
+const toSlash=s=>s.replace(/-/g,'/');
+const ym=s=>s.slice(0,7).replace('/','-');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800);}
+function fail(e){$('loading').classList.add('hide');$('goBtn').disabled=false;$('sGoBtn').disabled=false;$('goBtn').textContent='✓ 記好了';$('sGoBtn').textContent='✓ 記好了';alert('出錯了：'+(e&&e.message||e));}
+function call(fn,arg,ok){google.script.run.withSuccessHandler(d=>{if(!d.stock)d.stock=D.stock;else LS.set('jz_stock',d.stock);D=d;mergeQ();ok&&ok();refresh();}).withFailureHandler(fail)[fn](arg);}
+let pending=0;
+function syncState(){const b=$('syncBadge');if(!b)return;
+  if(Q.length){b.textContent='☁️ '+Q.length+' 筆待同步';b.className='badge';}
+  else if(pending||inflight){b.textContent='同步中…';b.className='badge ok';}
+  else{b.className='badge hide';}
+}
+function bg(fn,arg,msg){
+  pending++;syncState();
+  google.script.run.withSuccessHandler(d=>{pending--;LS.set('jz_daily',d);d.stock=D.stock;if(!pending){D=d;mergeQ();refresh();}syncState();})
+    .withFailureHandler(e=>{pending--;syncState();alert(msg+'\n'+(e&&e.message||e)+'\n\n請按「重新整理」確認資料。');})[fn](arg);
+}
+
+// ---------- 啟動 ----------
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let Q=LS.get('jz_queue')||[], inflight=false, booted=false;
+const EMPTY_STOCK={holdings:[],summary:[],trades:[],names:{}};
+function mergeQ(){D.recs=Q.map(x=>Object.assign({},x,{id:'tmp'+x.uid,q:1,ts:'z'})).reverse().concat((D.recs||[]).filter(r=>!r.q));}
+function boot(d){
+  if(!d.stock)d.stock=(D&&D.stock)||LS.get('jz_stock')||EMPTY_STOCK;
+  D=d;mergeQ();$('loading').classList.add('hide');
+  if(!booted){booted=true;init();}else refresh();
+  syncState();
+}
+function loadDaily(){
+  google.script.run.withSuccessHandler(d=>{LS.set('jz_daily',d);boot(d);flushQueue();loadStock();})
+    .withFailureHandler(e=>{if(!booted)fail(e);else{syncState();}}).getDaily();
+}
+function loadStock(){
+  google.script.run.withSuccessHandler(st=>{LS.set('jz_stock',st);D.stock=st;renderInvest();renderStockList();renderCodes();})
+    .withFailureHandler(()=>{}).getStock();
+}
+function flushQueue(){
+  if(inflight||!Q.length){syncState();return;}
+  inflight=true;const batch=Q.slice();syncState();
+  google.script.run.withSuccessHandler(d=>{
+      inflight=false;const done={};batch.forEach(x=>done[x.uid]=1);
+      Q=Q.filter(x=>!done[x.uid]);LS.set('jz_queue',Q);LS.set('jz_daily',d);
+      d.stock=D.stock;D=d;mergeQ();refresh();syncState();
+      if(Q.length)flushQueue();
+    })
+    .withFailureHandler(()=>{inflight=false;syncState();setTimeout(flushQueue,20000);})
+    .saveRecords(batch);
+}
+window.addEventListener('online',flushQueue);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushQueue();});
+function start(){const cached=LS.get('jz_daily');if(cached)boot(cached);else $('loading').classList.remove('hide');loadDaily();}
+if(getTok())start();else askToken();
+
+function init(){
+  const m=today().slice(0,7);$('homeMonth').value=m;$('lMonth').value=m;
+  $('fDate').value=today();$('sDate').value=today();
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+  $('modeSegL').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  $('addSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='stock')setMode('stock');else{setMode('daily');if(a!==kind)setKind(a);}});
+  $('kindSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
+  $('tTypeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setType(b.dataset.t));
+  $('pad').querySelectorAll('button').forEach(b=>{
+    b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('down');key(b.textContent);});
+    ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('down')));
+  });
+  fillPays();refresh();
+}
+function refresh(){renderCats();renderCombos();renderNotes();renderAmt();renderHome();renderInvest();renderList();renderStockList();renderCodes();}
+
+// ---------- 導覽 ----------
+function go(p){
+  page=p;
+  ['home','invest','add','list'].forEach(x=>$('p-'+x).classList.toggle('hide',x!==p));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $('title').textContent={home:'總覽',invest:'投資',add:'記一筆',list:'明細'}[p];
+  $('hdrBtn').textContent=p==='add'?'清除':'↻ 重新整理';
+  window.scrollTo(0,0);const w=document.querySelector('.wrap');if(w)w.scrollTop=0;
+}
+function hdrAction(){
+  if(page==='add'){mode==='daily'?resetForm():resetStock();return;}
+  if(pending||inflight)return toast('同步中，請稍等');
+  $('loading').classList.remove('hide');
+  google.script.run.withSuccessHandler(d=>{LS.set('jz_daily',d);LS.set('jz_stock',d.stock);D=d;mergeQ();$('loading').classList.add('hide');refresh();toast('已更新');flushQueue();}).withFailureHandler(fail).getData();
+}
+function setMode(m){
+  mode=m;
+  $('modeSegL').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updAddSeg();
+  $('addDaily').classList.toggle('hide',m!=='daily');$('addStock').classList.toggle('hide',m!=='stock');
+  $('listDaily').classList.toggle('hide',m!=='daily');$('listStock').classList.toggle('hide',m!=='stock');
+}
+
+// ---------- 日常：輸入 ----------
+function setKind(k){
+  kind=k;cat='';
+  $('kindSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));updAddSeg();
+  $('amtBox').classList.toggle('inc',k==='inc');$('goBtn').classList.toggle('inc',k==='inc');
+  $('fPay').classList.toggle('hide',k==='inc');
+  renderCats();renderNotes();
+}
+function updAddSeg(){const a=mode==='stock'?'stock':kind;$('addSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));}
+function fillPays(){$('fPay').innerHTML=D.pays.map(p=>`<option>${p}</option>`).join('');}
+function usage(){const u={};D.recs.forEach(r=>{if(r.kind===kind)u[r.cat]=(u[r.cat]||0)+1;});return u;}
+function renderCats(){
+  const list=(kind==='exp'?D.cats:D.incs).slice();
+  const u=usage();list.sort((a,b)=>(u[b]||0)-(u[a]||0));
+  const n=list.length;
+  let h=list.slice(0,n).map(c=>`<button class="chip ${c===cat?'on':''}" onclick="pickCat('${c}')">${ic(c)} ${c}</button>`).join('');
+  $('catChips').innerHTML=h;
+}
+function pickCat(c){cat=c;renderCats();renderNotes();}
+function renderCombos(){
+  if(editId){$('combos').innerHTML='';return;}
+  const seen={},out=[];
+  D.recs.filter(r=>r.kind==='exp').forEach(r=>{const k=r.cat+'|'+r.pay+'|'+r.note;if(!seen[k]){seen[k]={r,n:0};}seen[k].n++;});
+  Object.values(seen).sort((a,b)=>b.n-a.n).slice(0,3).forEach(x=>out.push(x.r));
+  $('combos').innerHTML=out.map((r,i)=>`<button class="chip combo" onclick="useCombo(${i})"><b>${ic(r.cat)} ${r.cat}</b><span>${[r.pay,r.note].filter(Boolean).join(' · ')||'—'}</span></button>`).join('');
+  window._combos=out;
+}
+function useCombo(i){const r=_combos[i];setKind('exp');cat=r.cat;$('fPay').value=r.pay;$('fNote').value=r.note;renderCats();renderNotes();}
+function renderNotes(){
+  const c={};D.recs.filter(r=>r.kind===kind&&(!cat||r.cat===cat)&&r.note).forEach(r=>c[r.note]=(c[r.note]||0)+1);
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,4);
+  $('noteChips').innerHTML=top.map(n=>`<button class="chip sm" onclick="$('fNote').value=this.textContent">${n}</button>`).join('');
+}
+function evalExpr(s){
+  s=(s||'').replace(/[+−÷]+$/,'');if(!s)return 0;
+  const toks=s.match(/\d+(\.\d+)?|[+−÷]/g)||[];
+  const terms=[];let sign=1,cur=null,div=false;
+  for(const t of toks){
+    if(t==='+'||t==='−'){if(cur!==null)terms.push(sign*cur);sign=t==='+'?1:-1;cur=null;div=false;}
+    else if(t==='÷'){div=true;}
+    else{const n=Number(t);if(cur===null)cur=n;else if(div)cur=n?cur/n:cur;div=false;}
+  }
+  if(cur!==null)terms.push(sign*cur);
+  return terms.reduce((x,y)=>x+y,0);
+}
+function key(k){
+  if(k==='清除')expr='';
+  else if(k==='⌫')expr=expr.slice(0,-1);
+  else if(k==='=')expr=String(Math.round(evalExpr(expr)*100)/100);
+  else if(k==='+'||k==='−'||k==='÷'){if(!expr)return;expr=expr.replace(/[+−÷]$/,'')+k;}
+  else{if(expr.length>14)return;expr+=k;}
+  renderAmt();
+}
+function renderAmt(){
+  const v=evalExpr(expr);$('amtTxt').textContent=money(v);
+  $('exprTxt').textContent=/[+−÷]/.test(expr)?expr:'';
+}
+function resetForm(){
+  editId='';expr='';cat='';$('fNote').value='';$('fDate').value=today();
+  $('editBar').classList.add('hide');$('goBtn').textContent='✓ 記好了';
+  setKind('exp');renderAmt();renderCombos();
+}
+function submitDaily(){
+  const amt=Math.round(evalExpr(expr));
+  if(!cat)return toast('先選一個類別');
+  if(!(amt>0))return toast('金額要大於 0');
+  const rec={id:editId,kind,cat,amt,pay:kind==='exp'?$('fPay').value:'',note:$('fNote').value.trim(),date:toSlash($('fDate').value||today())};
+  const wasEdit=!!editId;
+  if(wasEdit){
+    const i=D.recs.findIndex(x=>x.id===rec.id);if(i>=0)D.recs[i]=Object.assign({},D.recs[i],rec);
+    bg('saveRecord',rec,'剛剛的修改沒有存進試算表：'+rec.cat+' '+money(amt));
+  }else{
+    // 先存在手機（佇列），再背景同步到試算表；沒網路也不會遺失
+    rec.uid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);rec.created=Date.now();delete rec.id;
+    Q.push(rec);LS.set('jz_queue',Q);mergeQ();flushQueue();
+  }
+  $('lastTxt').innerHTML=`剛記下：${ic(rec.cat)} ${rec.cat} ${kind==='inc'?'+':'-'}${money(amt)}`;
+  $('lastBar').classList.remove('hide');
+  toast(wasEdit?'已修改 ✓':'記好了 ✓');
+  const keepKind=kind;resetForm();if(keepKind==='inc')setKind('inc');
+  renderList();renderHome();syncState();
+}
+function editRec(id){
+  if(id.startsWith('tmp'))return toast('這筆還沒同步到試算表，同步完才能改');
+  if(pending)return toast('同步中，等 1～2 秒再改');
+  const r=D.recs.find(x=>x.id===id);if(!r)return;
+  setMode('daily');go('add');
+  editId=id;setKind(r.kind);cat=r.cat;expr=String(r.amt);
+  $('fDate').value=toIso(r.date);$('fNote').value=r.note;if(r.pay)$('fPay').value=r.pay;
+  $('editBar').classList.remove('hide');$('goBtn').textContent='✓ 儲存修改';
+  renderCats();renderAmt();renderNotes();renderCombos();
+}
+function delCurrent(){
+  if(!editId||!confirm('確定刪除這筆？'))return;
+  if(editId.startsWith('tmp')){toast('這筆還在同步，等一下再刪');return;}
+  const id=editId;
+  D.recs=D.recs.filter(x=>x.id!==id);
+  bg('deleteRecord',id,'刪除沒有成功');
+  toast('已刪除');resetForm();renderList();renderHome();
+}
+
+// ---------- 明細 ----------
+function monthRecs(m){return D.recs.filter(r=>ym(r.date)===m);}
+function catBar(recs,barId,legId){
+  const t={};let sum=0;recs.filter(r=>r.kind==='exp').forEach(r=>{t[r.cat]=(t[r.cat]||0)+r.amt;sum+=r.amt;});
+  const arr=Object.entries(t).sort((a,b)=>b[1]-a[1]);
+  $(barId).innerHTML=arr.map(([c,v],i)=>`<i style="width:${v/sum*100}%;background:${COLORS[i%12]}"></i>`).join('');
+  $(legId).innerHTML=arr.map(([c,v],i)=>`<span><i style="background:${COLORS[i%12]}"></i>${c} ${Math.round(v/sum*100)}%</span>`).join('')||'<span>這個月還沒有支出</span>';
+  return {sum,arr};
+}
+function renderList(){
+  if(!D)return;
+  const m=$('lMonth').value||today().slice(0,7);
+  const cur=monthRecs(m);
+  const {sum}=catBar(cur,'lBar','lLegend');$('lMonthExp').textContent='NT$ '+money(sum);
+  const fs=[['all','全部'],['exp','支出'],['inc','收入']].concat(D.pays.map(p=>['p:'+p,p]));
+  $('lFilter').innerHTML=fs.map(([k,t])=>`<button class="chip sm ${lFilter===k?'on':''}" onclick="lFilter='${k}';renderList()">${t}</button>`).join('');
+  const q=$('q').value.trim();
+  let rs=q?D.recs:cur;
+  if(lFilter==='exp'||lFilter==='inc')rs=rs.filter(r=>r.kind===lFilter);
+  else if(lFilter.startsWith('p:'))rs=rs.filter(r=>r.pay===lFilter.slice(2));
+  if(q)rs=rs.filter(r=>(r.cat+r.note+r.pay+r.amt).indexOf(q)>=0);
+  if(!rs.length){$('lItems').innerHTML='<div class="empty">沒有紀錄</div>';return;}
+  const groups={};rs.forEach(r=>{(groups[r.date]=groups[r.date]||[]).push(r);});
+  const t0=today().replace(/-/g,'/'),y=new Date();y.setDate(y.getDate()-1);
+  const yd=y.getFullYear()+'/'+String(y.getMonth()+1).padStart(2,'0')+'/'+String(y.getDate()).padStart(2,'0');
+  const wk='日一二三四五六';
+  $('lItems').innerHTML=Object.keys(groups).sort().reverse().map(d=>{
+    const g=groups[d];const inc=g.filter(r=>r.kind==='inc').reduce((a,r)=>a+r.amt,0),exp=g.filter(r=>r.kind==='exp').reduce((a,r)=>a+r.amt,0);
+    const dt=new Date(d);const lab=(d===t0?'今天 ':d===yd?'昨天 ':'')+d.slice(5)+'（'+wk[dt.getDay()]+'）';
+    return `<div class="day"><span>${lab}</span><span>${inc?'<span class="pos">+'+money(inc)+'</span> ':''}${exp?'<span class="neg">-'+money(exp)+'</span>':''}</span></div>`+
+      g.map(r=>`<div class="item" onclick="editRec('${r.id}')"><div class="ic">${ic(r.cat)}</div><div class="mid"><b>${r.kind==='inc'?'收入・':''}${r.cat}</b><span>${[r.pay,r.note].filter(Boolean).join(' · ')||'&nbsp;'}</span></div><div class="v ${r.kind==='inc'?'pos':'neg'}">${r.kind==='inc'?'+':'-'}${money(r.amt)}</div></div>`).join('');
+  }).join('');
+}
+
+// ---------- 總覽 ----------
+function renderHome(){
+  if(!D)return;
+  const m=$('homeMonth').value||today().slice(0,7);const rs=monthRecs(m);
+  const inc=rs.filter(r=>r.kind==='inc').reduce((a,r)=>a+r.amt,0);
+  const {sum,arr}=catBar(rs,'hBar','hLegend');
+  $('hInc').textContent=money(inc);$('hExp').textContent=money(sum);
+  const bal=inc-sum;$('hBal').textContent=(bal<0?'-':'')+money(Math.abs(bal));$('hBal').className='n '+(bal>=0?'pos':'neg');
+  $('hRate').textContent=inc?Math.round(bal/inc*100)+'%':'–';
+  const spent={};arr.forEach(([c,v])=>spent[c]=v);
+  const rows=D.cats.filter(c=>D.budgets[c]||spent[c]).map(c=>{
+    const b=D.budgets[c]||0,s=spent[c]||0,p=b?Math.min(s/b*100,100):100;
+    return `<div class="brow"><div class="t"><b>${ic(c)} ${c}</b><span>${money(s)}${b?' / '+money(b):'（未設預算）'}</span></div>${b?`<div class="prog"><i class="${s>b?'over':''}" style="width:${p}%"></i></div>`:''}</div>`;
+  });
+  $('hBudget').innerHTML='<div style="font-size:13px;color:var(--mut)">各類別（預算在試算表「類別預算」B 欄設定）</div>'+(rows.join('')||'<div class="empty">這個月還沒有支出</div>');
+}
+
+// ---------- 投資 ----------
+function renderInvest(){
+  if(!D)return;const S=D.stock;
+  $('iStat').innerHTML=S.summary.map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="n ${/-/.test(v)?'neg':(/損益/.test(k)?'pos':'')}" style="font-size:19px">${v}</div></div>`).join('');
+  $('iList').innerHTML=S.holdings.map(h=>`<div class="item"><div class="mid"><b>${h.name} <span style="display:inline;color:var(--mut);font-size:12px">${h.code}・${h.mode}</span></b><span>${h.qty} 股 · 均價 ${h.avg} · 現價 ${h.price}</span></div><div class="r" style="text-align:right"><div class="v">${h.value}</div><div style="font-size:12.5px" class="${/^-/.test(h.pl)?'neg':'pos'}">${/^-/.test(h.pl)?'':'+'}${h.pl}（${h.ret}）</div></div></div>`).join('');
+}
+
+// ---------- 股票：輸入 ----------
+function setType(t){sType=t;$('tTypeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));calcStock();}
+function renderCodes(){
+  if(!D)return;const N=D.stock.names;
+  $('codeList').innerHTML=Object.keys(N).map(c=>`<option value="${c}">${N[c]}</option>`).join('');
+  const u={};D.stock.trades.forEach(t=>u[t.code]=(u[t.code]||0)+1);
+  $('codeChips').innerHTML=Object.keys(u).sort((a,b)=>u[b]-u[a]).slice(0,6).map(c=>`<button class="chip sm" onclick="$('sCode').value='${c}';codeChanged()">${c} ${N[c]||''}</button>`).join('');
+}
+function codeChanged(){const c=$('sCode').value.trim().toUpperCase();const n=D.stock.names[c];if(n)$('sName').value=n;calcStock();}
+function calcStock(){
+  const q=Number($('sQty').value)||0,p=Number($('sPrice').value)||0,g=q*p;
+  $('sTotal').textContent=money(g);
+  $('sHint').textContent=sType==='現股賣'?'賣出會自動用「先進先出」寫一筆到「沖銷紀錄」，算出已實現損益。':(sType==='定期定額'?'定期定額：股數和價格請照國泰 App 的成交資料填。':'');
+}
+function resetStock(){sEditId='';['sCode','sName','sQty','sPrice'].forEach(i=>$(i).value='');$('sDate').value=today();setType('現股買');$('sEditBar').classList.add('hide');$('sGoBtn').textContent='✓ 記好了';}
+function submitStock(){
+  const t={id:sEditId,date:toSlash($('sDate').value||today()),code:$('sCode').value.trim().toUpperCase(),name:$('sName').value.trim(),qty:Number($('sQty').value),price:Number($('sPrice').value),type:sType};
+  if(!t.code)return toast('請填代號');if(!(t.qty>0))return toast('請填股數');if(!($('sPrice').value!==''&&t.price>=0))return toast('請填成交價');
+  $('sGoBtn').disabled=true;$('sGoBtn').textContent='處理中…';
+  const wasEdit=!!sEditId;
+  call('saveTrade',t,()=>{$('sGoBtn').disabled=false;toast(wasEdit?'已修改 ✓':'記好了 ✓');resetStock();});
+}
+function editTrade(id){
+  const t=D.stock.trades.find(x=>x.id===id);if(!t)return;
+  setMode('stock');go('add');sEditId=id;
+  $('sDate').value=toIso(t.date);$('sCode').value=t.code;$('sName').value=t.name;$('sQty').value=t.qty;$('sPrice').value=t.price;setType(t.type);
+  $('sEditBar').classList.remove('hide');$('sGoBtn').textContent='✓ 儲存修改';
+}
+function delTradeCurrent(){
+  if(!sEditId||!confirm('確定刪除這筆交易？（賣出的沖銷紀錄也會一起刪掉）'))return;
+  $('sGoBtn').disabled=true;$('sGoBtn').textContent='處理中…';
+  call('deleteTrade',sEditId,()=>{$('sGoBtn').disabled=false;toast('已刪除');resetStock();});
+}
+function renderStockList(){
+  if(!D)return;const T=D.stock.trades;
+  if(!T.length){$('sItems').innerHTML='<div class="empty">沒有交易紀錄</div>';return;}
+  $('sItems').innerHTML='<div style="font-size:12px;color:var(--mut);margin:0 4px 8px">用 App／表單記的交易點一下可以修改；試算表手動輸入的請回試算表改。</div>'+
+    T.slice(0,150).map(t=>{
+      const cls=t.type==='現股賣'?'pos':'inv';
+      return `<div class="item" ${t.app?`onclick="editTrade('${t.id}')"`:''} style="${t.app?'':'opacity:.75'}"><div class="ic">${t.type==='現股賣'?'💰':'📈'}</div><div class="mid"><b>${t.name||t.code} <span style="display:inline;color:var(--mut);font-size:12px">${t.code}</span></b><span>${t.date} · ${t.type} · ${t.qty} 股 @ ${t.price}${t.app?'':' · 手動'}</span></div><div class="v ${cls}">${money(t.qty*t.price)}</div></div>`;
+    }).join('');
+}
+</script>
+</body>
+</html>
